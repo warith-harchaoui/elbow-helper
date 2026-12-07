@@ -6,6 +6,7 @@ command lines).
 """
 
 import importlib
+import io
 import sys
 
 import pytest
@@ -33,3 +34,22 @@ def test_the_help_ends_with_the_star_line(name, target, monkeypatch, capsys):
     lines = capsys.readouterr().out.rstrip().splitlines()
     assert lines[-1].strip() == STAR
     assert lines[-2].strip() == ""
+
+
+@pytest.mark.parametrize(
+    ("name", "target"), ENTRY_POINTS, ids=[n for n, _ in ENTRY_POINTS]
+)
+def test_the_help_survives_a_windows_code_page(name, target, monkeypatch):
+    """Redirected on Windows, stdout is cp1252, which has no ⭐️: the help still prints."""
+    module, attr = target.split(":")
+    main = getattr(importlib.import_module(module), attr)
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252"))
+    monkeypatch.setattr(sys, "argv", [name, "--help"])
+    try:
+        code = main()
+    except SystemExit as exc:
+        code = exc.code
+    sys.stdout.flush()
+    assert code in (0, None)
+    assert raw.getvalue().rstrip().endswith(STAR.split(" ", 2)[2].encode())
