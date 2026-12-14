@@ -120,20 +120,36 @@ def _blocked_cv_sse(x: np.ndarray, y: np.ndarray, k: float, folds: int) -> tuple
 
 
 def _side_mask(
-    x: np.ndarray, k: float, near: float, far: float, side: str, min_points: int
-) -> np.ndarray:
+    x: np.ndarray,
+    k: float,
+    near: float,
+    far: float,
+    side: str,
+    min_points: int,
+) -> tuple[np.ndarray, bool]:
     """Boolean mask for the slope-fitting window on one side of ``k``.
 
     The configured window is a pair of offsets in normalized ``x``: skip the
     ``near`` band hugging the knee (where the bend itself lives), then fit over
     the next ``far - near`` of the range. Near either end of the curve that
     window runs off the data, and a knee at 2% of the range -- where a scree
-    plot's elbow routinely sits -- gets an *empty* left window. Reporting that
-    as ``WEAK_SLOPE_CHANGE`` says the slope did not change when in fact it was
-    never measured, so when the configured window holds fewer than
-    ``min_points`` samples this falls back to the ``min_points`` samples
-    nearest the knee on that side, still skipping the single sample adjacent
-    to it.
+    plot's elbow routinely sits -- gets an *empty* left window. Three windows
+    are tried in turn, each closer to the edge than the last:
+
+    1. the configured window, when it holds ``min_points`` samples;
+    2. the ``min_points`` samples nearest the knee on that side, still
+       skipping the single sample adjacent to it, since the located knee is
+       routinely one sample off the true corner;
+    3. every sample on that side, adjacent one included, when there are
+       exactly ``min_points`` of them. This is the *edge window*: a scree
+       spectrum of signal dimension 3 has its knee at x=4, with three samples
+       to its left, and windows 1 and 2 both come up short there. The caller
+       checks that these samples lie on one line before reading a slope from
+       them, because the adjacent sample is no longer skipped.
+
+    When none of the three holds ``min_points`` samples, every sample on that
+    side is returned so the caller can count them in its
+    ``TOO_FEW_SIDE_POINTS`` report.
 
     Parameters
     ----------
@@ -150,8 +166,9 @@ def _side_mask(
 
     Returns
     -------
-    numpy.ndarray
-        Boolean mask selecting the window's samples.
+    tuple of (numpy.ndarray, bool)
+        The boolean mask selecting the window's samples, and whether it is
+        the edge window (case 3 above).
     """
     if side == "left":
         mask = (x >= k - far) & (x <= k - near)
@@ -161,11 +178,53 @@ def _side_mask(
         mask = (x >= k + near) & (x <= k + far)
         available = np.nonzero(x > k)[0]
         fallback = available[1 : 1 + min_points]
-    if int(mask.sum()) >= min_points or fallback.size < min_points:
-        return mask
+    if int(mask.sum()) >= min_points:
+        return mask, False
     out = np.zeros_like(mask)
-    out[fallback] = True
-    return out
+    if fallback.size >= min_points:
+        out[fallback] = True
+        return out, False
+    out[available] = True
+    return out, available.size >= min_points
+
+
+def _edge_window_bends(
+    x: np.ndarray, y: np.ndarray, mask: np.ndarray, min_contrast: float
+) -> bool:
+    """Whether the samples of an edge window bend among themselves.
+
+    The edge window takes every sample between the candidate and the end of
+    the curve. When the located candidate has drifted one or two samples away
+    from the true corner, which the coarse smoothing scales do, the corner
+    lies *inside* that window: on a scree spectrum of signal dimension 1 the
+    candidate lands at x=4, the window holds x=1, 2 and 3, and the drop from
+    x=1 to x=2 is the knee itself. A Theil-Sen slope read across it would
+    credit the candidate with a contrast that belongs to the corner.
+
+    The test compares the two chord slopes of consecutive samples with the
+    same normalized contrast the confirmation applies across the knee: a
+    window whose own contrast reaches ``min_contrast`` holds a bend, so no
+    single slope describes it.
+
+    Parameters
+    ----------
+    x, y : numpy.ndarray
+        The normalized curve.
+    mask : numpy.ndarray
+        The edge window's samples.
+    min_contrast : float
+        ``min_slope_contrast`` from the config.
+
+    Returns
+    -------
+    bool
+        ``True`` when the window bends.
+    """
+    xs, ys = x[mask], y[mask]
+    chords = np.diff(ys) / np.maximum(np.diff(xs), _EPS)
+    lo, hi = float(chords.min()), float(chords.max())
+    contrast = abs(hi - lo) / (abs(hi) + abs(lo) + _EPS)
+    return contrast >= min_contrast
 
 
 def confirm_segmented_model(
@@ -196,11 +255,14 @@ def confirm_segmented_model(
     # --- robust local slopes on either side of the knee ---
     far_l, near_l = config.slope_left_window
     near_r, far_r = config.slope_right_window
-    left = _side_mask(x, k, near_l, far_l, "left", _MIN_SLOPE_POINTS)
-    right = _side_mask(x, k, near_r, far_r, "right", _MIN_SLOPE_POINTS)
-
+    left, edge_l = _side_mask(x, k, near_l, far_l, "left", _MIN_SLOPE_POINTS)
+    right, edge_r = _side_mask(x, k, near_r, far_r, "right", _MIN_SLOPE_POINTS)
     n_left, n_right = int(left.sum()), int(right.sum())
-    if n_left < _MIN_SLOPE_POINTS or n_right < _MIN_SLOPE_POINTS:
+    # An edge window that bends among its own samples is not one straight
+    # piece: it offers no slope to read, the same as a window too short.
+    bent_l = edge_l and _edge_window_bends(x, y, left, config.min_slope_contrast)
+    bent_r = edge_r and _edge_window_bends(x, y, right, config.min_slope_contrast)
+    if n_left < _MIN_SLOPE_POINTS or n_right < _MIN_SLOPE_POINTS or bent_l or bent_r:
         # The slope on the short side was never measured. Reporting a
         # contrast of 0 under WEAK_SLOPE_CHANGE would claim it was measured
         # flat; a distinct code says what happened instead.
@@ -215,6 +277,7 @@ def confirm_segmented_model(
             n_left=n_left,
             n_right=n_right,
             knee_x_norm=k,
+            bent_side="left" if bent_l else ("right" if bent_r else None),
         )
 
     m_left = theil_sen_slope(x[left], y[left])

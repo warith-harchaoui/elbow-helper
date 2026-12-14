@@ -103,6 +103,13 @@ _STRINGS = {
             "measured, so no change in slope is established; a knee this close "
             "to the end of the curve is out of reach of a slope-contrast test"
         ),
+        "segment_side_bent": (
+            "the {n} samples on the {side} side of the candidate at x={x} are "
+            "all there is between it and the end of the curve, yet they bend "
+            "among themselves: the bend lies inside them rather than at the "
+            "candidate. No single slope describes them, so no change in slope "
+            "is established"
+        ),
         "side_left": "left",
         "side_right": "right",
         "segment_wrap": "a bent line fits no better than a straight one here: {body}",
@@ -208,6 +215,12 @@ _STRINGS = {
             "aucun changement de pente n'est établi ; un coude "
             "aussi proche du bout de la courbe échappe à un test de contraste "
             "de pente"
+        ),
+        "segment_side_bent": (
+            "les {n} points à {side} du candidat en x={x} sont tout ce qui le "
+            "sépare du bout de la courbe, or ils plient entre eux ; le pli se "
+            "trouve parmi eux plutôt qu'au candidat. Aucune pente unique ne les "
+            "décrit, aucun changement de pente n'est donc établi"
         ),
         "side_left": "gauche",
         "side_right": "droite",
@@ -510,6 +523,13 @@ def explain_segment(
         One sentence naming the criteria that fell short.
     """
     t = _t(config.language)
+    if seg.reason == Reason.TOO_FEW_SIDE_POINTS and seg.bent_side is not None:
+        on_left = seg.bent_side == "left"
+        return t["segment_side_bent"].format(
+            n=seg.n_left if on_left else seg.n_right,
+            side=t["side_left"] if on_left else t["side_right"],
+            x=_at(prepared, seg.knee_x_norm),
+        )
     if seg.reason == Reason.TOO_FEW_SIDE_POINTS:
         short_left = seg.n_left <= seg.n_right
         return t["segment_side"].format(

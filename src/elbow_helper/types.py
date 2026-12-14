@@ -214,6 +214,10 @@ class SegmentEvidence:
         ``slope_contrast`` is ``nan``: the slope was never measured.
     knee_x_norm : float
         The candidate tested, in normalized ``x``.
+    bent_side : str, optional
+        ``"left"`` or ``"right"`` when that side held enough samples but they
+        bend among themselves, so no single slope describes them; ``None``
+        otherwise.
     """
 
     passes: bool
@@ -226,6 +230,7 @@ class SegmentEvidence:
     n_left: int = 0
     n_right: int = 0
     knee_x_norm: float = float("nan")
+    bent_side: str | None = None
 
 
 @dataclass
