@@ -31,6 +31,7 @@ class Reason:
     MULTIPLE_PLAUSIBLE_KNEES = "MULTIPLE_PLAUSIBLE_KNEES"
     BOUNDARY_KNEE = "BOUNDARY_KNEE"
     WEAK_SLOPE_CHANGE = "WEAK_SLOPE_CHANGE"
+    TOO_FEW_SIDE_POINTS = "TOO_FEW_SIDE_POINTS"
     SEGMENTED_MODEL_NOT_BETTER = "SEGMENTED_MODEL_NOT_BETTER"
     BOOTSTRAP_UNSTABLE = "BOOTSTRAP_UNSTABLE"
     BOOTSTRAP_MULTIMODAL = "BOOTSTRAP_MULTIMODAL"
@@ -207,6 +208,12 @@ class SegmentEvidence:
         broken line instead of the single line.
     reason : str, optional
         A :class:`Reason` code if a check failed, ``None`` otherwise.
+    n_left, n_right : int
+        Samples each slope was read from. When one of them falls short of
+        what a slope needs, the reason is ``TOO_FEW_SIDE_POINTS`` and
+        ``slope_contrast`` is ``nan``: the slope was never measured.
+    knee_x_norm : float
+        The candidate tested, in normalized ``x``.
     """
 
     passes: bool
@@ -216,6 +223,9 @@ class SegmentEvidence:
     bic_improvement: float
     cv_improvement: float
     reason: str | None = None
+    n_left: int = 0
+    n_right: int = 0
+    knee_x_norm: float = float("nan")
 
 
 @dataclass

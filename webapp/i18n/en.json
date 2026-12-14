@@ -63,6 +63,7 @@
   "reason_MULTIPLE_PLAUSIBLE_KNEES": "Several distinct locations are equally plausible; picking one would be arbitrary.",
   "reason_BOUNDARY_KNEE": "The best candidate sits too close to the edge of the data.",
   "reason_WEAK_SLOPE_CHANGE": "The slope change at the candidate is too small to matter.",
+  "reason_TOO_FEW_SIDE_POINTS": "The best candidate has too few points on one side to measure a slope there.",
   "reason_SEGMENTED_MODEL_NOT_BETTER": "A two-segment fit does not beat a single trend by enough.",
   "reason_BOOTSTRAP_UNSTABLE": "The candidate moves too much when the data is resampled.",
   "reason_BOOTSTRAP_MULTIMODAL": "Resampling hesitates between several locations.",

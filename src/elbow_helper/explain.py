@@ -30,6 +30,7 @@ Warith Harchaoui, <warithmetics@deraison.ai>
 from __future__ import annotations
 
 from .config import RobustKneeConfig
+from .segmented import _MIN_SLOPE_POINTS
 from .types import (
     BootstrapEvidence,
     CandidateCluster,
@@ -96,6 +97,14 @@ _STRINGS = {
             "the slope barely changes across the candidate: contrast {contrast} "
             "against {required} required"
         ),
+        "segment_side": (
+            "the candidate at x={x} has {n} sample(s) on its {side} side, under "
+            "the {required} a slope is read from. That slope was never "
+            "measured, so no change in slope is established; a knee this close "
+            "to the end of the curve is out of reach of a slope-contrast test"
+        ),
+        "side_left": "left",
+        "side_right": "right",
         "segment_wrap": "a bent line fits no better than a straight one here: {body}",
         "segment_neither": "neither criterion improved enough",
         "segment_bic": "BIC improves by {bic}, not the {required} required",
@@ -193,6 +202,15 @@ _STRINGS = {
             "la pente change à peine de part et d'autre du candidat : "
             "contraste de {contrast} pour {required} exigé"
         ),
+        "segment_side": (
+            "le candidat en x={x} n'a que {n} point(s) à sa {side}, sous les "
+            "{required} sur lesquels une pente se lit. Faute de pente mesurée, "
+            "aucun changement de pente n'est établi ; un coude "
+            "aussi proche du bout de la courbe échappe à un test de contraste "
+            "de pente"
+        ),
+        "side_left": "gauche",
+        "side_right": "droite",
         "segment_wrap": (
             "une ligne brisée n'ajuste pas mieux qu'une droite ici : {body}"
         ),
@@ -482,7 +500,7 @@ def explain_segment(
     seg : SegmentEvidence
         The confirmation stage's measurements.
     prepared : PreparedCurve
-        Unused here; kept so every renderer takes the same arguments.
+        For reporting the candidate's position in the caller's x units.
     config : RobustKneeConfig
         The confirmation thresholds, and the language.
 
@@ -492,6 +510,14 @@ def explain_segment(
         One sentence naming the criteria that fell short.
     """
     t = _t(config.language)
+    if seg.reason == Reason.TOO_FEW_SIDE_POINTS:
+        short_left = seg.n_left <= seg.n_right
+        return t["segment_side"].format(
+            x=_at(prepared, seg.knee_x_norm),
+            n=seg.n_left if short_left else seg.n_right,
+            side=t["side_left"] if short_left else t["side_right"],
+            required=_MIN_SLOPE_POINTS,
+        )
     if seg.reason == Reason.WEAK_SLOPE_CHANGE:
         return t["segment_slope"].format(
             contrast=_g(seg.slope_contrast),
@@ -656,6 +682,7 @@ def detail_for(
     if reason == Reason.INCOMPATIBLE_GLOBAL_SHAPE and prepared is not None:
         return explain_shape(prepared.spearman, prepared.violation_rate, config)
     if seg is not None and reason in (
+        Reason.TOO_FEW_SIDE_POINTS,
         Reason.WEAK_SLOPE_CHANGE,
         Reason.SEGMENTED_MODEL_NOT_BETTER,
     ):

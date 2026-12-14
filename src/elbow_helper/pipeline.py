@@ -101,7 +101,13 @@ def robust_knee(
             "neighbor_shift": round(cluster.neighbor_shift, 4),
         }
         diagnostics["segment"] = {
-            "slope_contrast": round(seg.slope_contrast, 3),
+            # ``None`` when a side had too few samples to read a slope from:
+            # no contrast was measured, so none is reported.
+            "slope_contrast": (
+                None if np.isnan(seg.slope_contrast) else round(seg.slope_contrast, 3)
+            ),
+            "n_left": seg.n_left,
+            "n_right": seg.n_right,
             "bic_improvement": round(seg.bic_improvement, 2),
             "cv_improvement": round(seg.cv_improvement, 3),
             "passes": seg.passes,

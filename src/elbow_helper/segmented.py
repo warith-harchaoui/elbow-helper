@@ -199,15 +199,22 @@ def confirm_segmented_model(
     left = _side_mask(x, k, near_l, far_l, "left", _MIN_SLOPE_POINTS)
     right = _side_mask(x, k, near_r, far_r, "right", _MIN_SLOPE_POINTS)
 
-    if left.sum() < _MIN_SLOPE_POINTS or right.sum() < _MIN_SLOPE_POINTS:
+    n_left, n_right = int(left.sum()), int(right.sum())
+    if n_left < _MIN_SLOPE_POINTS or n_right < _MIN_SLOPE_POINTS:
+        # The slope on the short side was never measured. Reporting a
+        # contrast of 0 under WEAK_SLOPE_CHANGE would claim it was measured
+        # flat; a distinct code says what happened instead.
         return SegmentEvidence(
             passes=False,
-            slope_contrast=0.0,
+            slope_contrast=float("nan"),
             m_left=float("nan"),
             m_right=float("nan"),
             bic_improvement=0.0,
             cv_improvement=0.0,
-            reason=Reason.WEAK_SLOPE_CHANGE,
+            reason=Reason.TOO_FEW_SIDE_POINTS,
+            n_left=n_left,
+            n_right=n_right,
+            knee_x_norm=k,
         )
 
     m_left = theil_sen_slope(x[left], y[left])
@@ -243,4 +250,7 @@ def confirm_segmented_model(
         bic_improvement=float(bic_improvement),
         cv_improvement=float(cv_improvement),
         reason=reason,
+        n_left=n_left,
+        n_right=n_right,
+        knee_x_norm=k,
     )

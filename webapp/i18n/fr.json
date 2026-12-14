@@ -63,6 +63,7 @@
   "reason_MULTIPLE_PLAUSIBLE_KNEES": "Plusieurs emplacements distincts sont aussi plausibles les uns que les autres ; en choisir un serait arbitraire.",
   "reason_BOUNDARY_KNEE": "Le meilleur candidat est trop près du bord des données.",
   "reason_WEAK_SLOPE_CHANGE": "Le changement de pente au candidat est trop faible pour compter.",
+  "reason_TOO_FEW_SIDE_POINTS": "Le meilleur candidat a trop peu de points d'un côté pour y mesurer une pente.",
   "reason_SEGMENTED_MODEL_NOT_BETTER": "Un ajustement en deux segments ne bat pas assez une tendance simple.",
   "reason_BOOTSTRAP_UNSTABLE": "Le candidat bouge trop quand on rééchantillonne les données.",
   "reason_BOOTSTRAP_MULTIMODAL": "Le rééchantillonnage hésite entre plusieurs emplacements.",
