@@ -4,7 +4,7 @@ A PCA scree spectrum of signal dimension ``d`` bends at ``x = d + 1``, a few
 samples from the left end. The slope window there runs off the data. These
 tests pin what the detector says about such knees: it finds the ones its
 slope test can measure, it names the ones it cannot with
-``TOO_FEW_SIDE_POINTS`` rather than claiming the slope barely changed, and the
+``TOO_FEW_SIDE_POINTS`` rather than claiming the slope barely changed. The
 edge window it uses for them lets no knee-free curve through.
 
 Author
@@ -93,7 +93,7 @@ def test_the_edge_window_takes_every_sample_when_exactly_three_remain():
     assert edge
     assert np.flatnonzero(mask).tolist() == [0, 1, 2]
     # Four samples to the left: the older window skipping the adjacent one
-    # still applies, and it is not the edge window.
+    # still applies; it is not the edge window.
     mask, edge = _side_mask(x, x[4], 0.03, 0.15, "left", 3)
     assert not edge
     assert np.flatnonzero(mask).tolist() == [0, 1, 2]

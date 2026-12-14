@@ -143,7 +143,7 @@ def _side_mask(
     3. every sample on that side, adjacent one included, when there are
        exactly ``min_points`` of them. This is the *edge window*: a scree
        spectrum of signal dimension 3 has its knee at x=4, with three samples
-       to its left, and windows 1 and 2 both come up short there. The caller
+       to its left; windows 1 and 2 both come up short there. The caller
        checks that these samples lie on one line before reading a slope from
        them, because the adjacent sample is no longer skipped.
 
@@ -167,8 +167,8 @@ def _side_mask(
     Returns
     -------
     tuple of (numpy.ndarray, bool)
-        The boolean mask selecting the window's samples, and whether it is
-        the edge window (case 3 above).
+        The boolean mask selecting the window's samples, then whether it
+        is the edge window (case 3 above).
     """
     if side == "left":
         mask = (x >= k - far) & (x <= k - near)
@@ -197,7 +197,7 @@ def _edge_window_bends(
     the curve. When the located candidate has drifted one or two samples away
     from the true corner, which the coarse smoothing scales do, the corner
     lies *inside* that window: on a scree spectrum of signal dimension 1 the
-    candidate lands at x=4, the window holds x=1, 2 and 3, and the drop from
+    candidate lands at x=4, the window holds x=1, 2 and 3; the drop from
     x=1 to x=2 is the knee itself. A Theil-Sen slope read across it would
     credit the candidate with a contrast that belongs to the corner.
 
