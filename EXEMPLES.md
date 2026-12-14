@@ -175,16 +175,15 @@ NoClearKnee(reason='NO_PERSISTENT_CLUSTER', detail="le meilleur emplacement cand
   motif = NO_PERSISTENT_CLUSTER
 ```
 
-Le code de motif nomme la porte qui s'est fermée ; `detail` dit de combien
-elle s'est fermée, dans vos propres unités de x. Ici le détecteur a bien
-trouvé un candidat en x = 0,4051 — il a simplement refusé de le garder, parce
-que ce candidat se dissout dès que l'échelle de lissage ou le réglage de
-sensibilité bouge. `language="fr"` ne change que la prose : le code de motif,
-chaque seuil et chaque mesure sont identiques dans les deux langues. Toute
-abstention porte l'un des quinze codes documentés dans la section « Codes
-d'abstention » du LISEZMOI ; `result.diagnostics` contient toute la trace
-numérique derrière la décision, utile pour régler `RobustKneeConfig` sur
-votre propre famille de courbes.
+Le code de motif nomme la porte qui s'est fermée, `detail` l'écart qui l'a
+fermée, dans vos propres unités de x. Ici le détecteur a bien trouvé un
+candidat en x = 0,4051. Il a refusé de le garder, parce que ce candidat se
+dissout dès que l'échelle de lissage ou le réglage de sensibilité bouge.
+`language="fr"` ne change que la prose : le code de motif, chaque seuil et
+chaque mesure restent identiques dans les deux langues. Toute abstention
+renvoie à l'un des codes de la section « Codes d'abstention » du LISEZMOI.
+`result.diagnostics` contient la trace numérique de la décision, utile pour
+régler `RobustKneeConfig` sur votre propre famille de courbes.
 
 Script complet : [`examples/no_knee.py`](examples/no_knee.py).
 

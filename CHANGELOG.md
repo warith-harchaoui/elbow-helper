@@ -6,6 +6,14 @@ All notable changes to `elbow-helper` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`Reason.TOO_FEW_SIDE_POINTS`.** The model-confirmation stage reported a candidate with too few samples on one side as `WEAK_SLOPE_CHANGE`, with the detail "the slope barely changes across the candidate: contrast 0 against 0.3 required". No slope had been measured; the stage had returned a contrast of 0 because the window held fewer than three samples. The new code says so. Its `detail` names the side and the sample count in English and French. `diagnostics["segment"]["slope_contrast"]` is `None` instead of 0, with `n_left` and `n_right` beside it. The web app shows a sentence for it in both languages.
+
+### Fixed
+
+- **Scree spectra of signal dimension 3 get their elbow at x = 4.** Near the left end, the slope window held two samples once the one next to the candidate was skipped, so the stage abstained. When exactly three samples remain on that side, the stage now reads the slope from all three, provided their two chord slopes agree within the 0.30 contrast it applies across the knee. If they disagree, the corner lies among them and the answer is `TOO_FEW_SIDE_POINTS`. Three stays the floor because a two-sample slope offers no straightness check. On a rank-1 spectrum of 40 eigenvalues a two-sample slope accepted x = 3 against a true corner at x = 2. With `RobustKneeConfig(min_side_points=2, boundary_min_samples=2, boundary_margin=0.0)`, dimensions 1 and 2 abstain with the new code while ranks 3, 4 and 6 come out exact on 40- and 200-eigenvalue spectra. The default config does not reach the new window, since its boundary filters keep five samples on each side of any candidate. The change was checked on 576 knee-free control curves: straight, flat, noise, lines at three noise levels, sorted noise, pure-noise scree spectra, at four lengths and eight seeds, through both doors. Both configs give the same answers as before the change, two false knees in 576 each, on the same sorted-noise curve.
+
 ## [0.5.1] - 2026-12-07
 
 ### Fixed

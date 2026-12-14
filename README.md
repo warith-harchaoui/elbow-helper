@@ -119,8 +119,21 @@ Only a candidate that clears every gate becomes a `ClearKnee`.
 `INSUFFICIENT_DATA`, `INVALID_INPUT`, `ZERO_RANGE`, `INCOMPATIBLE_GLOBAL_SHAPE`,
 `NO_KNEE_CANDIDATES`, `ALL_CANDIDATES_WEAK`, `NO_PERSISTENT_CLUSTER`,
 `MULTIPLE_PLAUSIBLE_KNEES`, `BOUNDARY_KNEE`, `WEAK_SLOPE_CHANGE`,
-`SEGMENTED_MODEL_NOT_BETTER`, `BOOTSTRAP_UNSTABLE`, `BOOTSTRAP_MULTIMODAL`,
-`NULL_NOT_REJECTED`, `INTERNAL_NUMERICAL_FAILURE`.
+`TOO_FEW_SIDE_POINTS`, `SEGMENTED_MODEL_NOT_BETTER`, `BOOTSTRAP_UNSTABLE`,
+`BOOTSTRAP_MULTIMODAL`, `NULL_NOT_REJECTED`, `INTERNAL_NUMERICAL_FAILURE`.
+
+`TOO_FEW_SIDE_POINTS` and `WEAK_SLOPE_CHANGE` report different things. Under
+the second, the slope was measured on both sides of the candidate and barely
+changed. Under the first, one side holds fewer than three samples, or three
+samples that bend among themselves, so the slope on that side was not
+measured. Scree spectra of signal dimension 1 or 2 get this code because their
+elbow lies one or two samples from the left end, out of reach of a
+slope-contrast test. When three samples on one line precede the candidate, the
+detector reads the slope from those three. A dimension-3 spectrum then gets
+its elbow at x = 4, provided the boundary filters let a candidate that close
+through
+(`RobustKneeConfig(min_side_points=2, boundary_min_samples=2,
+boundary_margin=0.0)`).
 
 A code names the gate that closed. It does not say whether the curve is
 hopeless or merely under-measured, and those call for opposite responses, so

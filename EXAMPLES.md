@@ -173,14 +173,13 @@ NoClearKnee(reason='NO_PERSISTENT_CLUSTER', detail='the strongest candidate loca
   reason = NO_PERSISTENT_CLUSTER
 ```
 
-The reason code names the gate that closed; `detail` says by how much it
+The reason code names the gate that closed, `detail` the margin by which it
 closed, in your own x units. Here the detector did find a candidate at
-x = 0.4051 — it simply refused to keep it, because the candidate dissolves as
-soon as the smoothing scale or the sensitivity setting moves. Every abstention
-carries one of the fifteen reason codes documented in the README's "Abstention
-reason codes" section; `result.diagnostics` has the full numeric trail behind
-the decision, useful for tuning `RobustKneeConfig` against your own curve
-family.
+x = 0.4051. It refused to keep it because the candidate dissolves as soon as
+the smoothing scale or the sensitivity setting moves. Every abstention returns
+one of the reason codes listed in the README's "Abstention reason codes"
+section. `result.diagnostics` holds the numeric trail behind the decision, useful for
+tuning `RobustKneeConfig` against your own curve family.
 
 Full script: [`examples/no_knee.py`](examples/no_knee.py).
 

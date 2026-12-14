@@ -1091,6 +1091,31 @@ right of the candidate knee, then compares the two slopes:
 A contrast below \code{config.\allowbreak min\_slope\_contrast} (default $0.30$) fails
 this check (\code{WEAK\_SLOPE\_CHANGE}) \citep{theil1950} \citep{sen1968}.
 
+\textbf{Near the ends of the curve.} The window is a band of normalized
+$x$, from $0.03$ to $0.15$ away from the candidate. Close to an end it runs
+off the data. Three windows are tried in turn: the configured band;
+the three samples nearest the candidate on that side, skipping the one
+right next to it, since the located knee is often one sample off the true
+corner; then, when exactly three samples remain on that side, all three.
+That last window, the \emph{edge window}, keeps the adjacent sample, so it
+is accepted only when its two consecutive chord slopes $s_1, s_2$ agree,
+$|s_1 - s_2| / (|s_1| + |s_2|) < 0.30$, the same contrast and threshold as
+above. Otherwise the corner lies inside the window rather than at the
+candidate. When no window holds three samples on one straight piece, the
+slope on that side was never measured; the stage abstains with
+\code{TOO\_FEW\_SIDE\_POINTS} rather than \code{WEAK\_SLOPE\_CHANGE}.
+
+Three is the floor, two is not, for two measured reasons. A two-sample
+slope is a single chord, so the straight-piece check has nothing to compare
+it with. On knee-free lines $y = 1 - 0.8x$ plus Gaussian noise, a candidate
+two samples from the left end clears the contrast threshold in $10\%$ of
+400 draws at $n = 40$, $\sigma = 0.005$, against $0.3\%$ with three samples;
+at $n = 200$ the rates are $69\%$ and $45\%$. Neither rate reaches the
+verdict, since the broken line never beat the single line on those curves
+(0 of 400 in every cell), yet a two-sample window also moved a real knee:
+on a rank-1 PCA scree spectrum of 40 eigenvalues it accepted $x = 3$ where the corner is
+at $x = 2$.
+
 \section{Confirming the model: BIC and blocked cross-validation}
 \label{sec:bic-cv}
 

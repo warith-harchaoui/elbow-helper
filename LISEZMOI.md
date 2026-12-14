@@ -134,8 +134,21 @@ Seul un candidat qui franchit chacune de ces étapes devient un `ClearKnee`.
 `INSUFFICIENT_DATA`, `INVALID_INPUT`, `ZERO_RANGE`, `INCOMPATIBLE_GLOBAL_SHAPE`,
 `NO_KNEE_CANDIDATES`, `ALL_CANDIDATES_WEAK`, `NO_PERSISTENT_CLUSTER`,
 `MULTIPLE_PLAUSIBLE_KNEES`, `BOUNDARY_KNEE`, `WEAK_SLOPE_CHANGE`,
-`SEGMENTED_MODEL_NOT_BETTER`, `BOOTSTRAP_UNSTABLE`, `BOOTSTRAP_MULTIMODAL`,
-`NULL_NOT_REJECTED`, `INTERNAL_NUMERICAL_FAILURE`.
+`TOO_FEW_SIDE_POINTS`, `SEGMENTED_MODEL_NOT_BETTER`, `BOOTSTRAP_UNSTABLE`,
+`BOOTSTRAP_MULTIMODAL`, `NULL_NOT_REJECTED`, `INTERNAL_NUMERICAL_FAILURE`.
+
+`TOO_FEW_SIDE_POINTS` ne signale pas la même chose que `WEAK_SLOPE_CHANGE`.
+Avec le second, la pente a été mesurée des deux côtés du candidat et n'a
+presque pas changé. Avec le premier, un côté compte moins de trois points, ou
+trois points qui plient entre eux : la pente de ce côté n'a pas été mesurée.
+Les spectres d'éboulis de dimension 1 ou 2 reçoivent ce code, car leur coude se
+trouve à un ou deux points du bord gauche, hors de portée d'un test de
+contraste de pente. Quand trois points alignés précèdent le candidat, le
+détecteur lit la pente sur ces trois points. Un spectre de dimension 3 obtient
+alors son coude en x = 4, pourvu que les filtres de bord laissent passer un
+candidat aussi proche
+(`RobustKneeConfig(min_side_points=2, boundary_min_samples=2,
+boundary_margin=0.0)`).
 
 Un code nomme la porte qui s'est fermée. Il ne dit pas si la courbe est
 désespérée ou simplement trop peu mesurée. Comme ces deux situations appellent
