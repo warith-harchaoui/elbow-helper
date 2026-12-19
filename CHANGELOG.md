@@ -6,6 +6,8 @@ All notable changes to `elbow-helper` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-19
+
 ### Added
 
 - **`Reason.TOO_FEW_SIDE_POINTS`.** The model-confirmation stage reported a candidate with too few samples on one side as `WEAK_SLOPE_CHANGE`, with the detail "the slope barely changes across the candidate: contrast 0 against 0.3 required". No slope had been measured; the stage had returned a contrast of 0 because the window held fewer than three samples. The new code says so. Its `detail` names the side and the sample count in English and French. `diagnostics["segment"]["slope_contrast"]` is `None` instead of 0, with `n_left` and `n_right` beside it. The web app shows a sentence for it in both languages.
