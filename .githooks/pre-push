@@ -41,6 +41,9 @@
 # file the tests read -- this gate will fail loudly rather than quietly skip,
 # which is the right way round.
 set -euo pipefail
+
+# Credentials first: cheap, and a leak cannot be taken back once pushed.
+"$(git rev-parse --show-toplevel)/.githooks/secret-scan" || exit 1
 cd "$(git rev-parse --show-toplevel)"
 
 ZERO="0000000000000000000000000000000000000000"
