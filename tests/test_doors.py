@@ -171,7 +171,7 @@ class McpDoor:
     name = "mcp"
 
     def __init__(self, capsys):
-        pytest.importorskip("fastapi_mcp")
+        pytest.importorskip("fastmcp")
         from fastapi.testclient import TestClient
 
         from elbow_helper.api import create_app
@@ -524,7 +524,7 @@ def test_api_openapi_operation_ids_are_stable(capsys) -> None:
 def test_mcp_server_construction(capsys) -> None:
     """``build_server``'s name defaults to the app's title, and the MCP
     route is mounted additively alongside the plain REST routes."""
-    pytest.importorskip("fastapi_mcp")
+    pytest.importorskip("fastmcp")
     from elbow_helper.api import create_app
     from elbow_helper.mcp_server import app, build_server
 

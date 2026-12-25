@@ -1,7 +1,7 @@
-"""MCP server — the agent-tool door (optional ``[mcp]`` extra), via fastapi-mcp.
+"""MCP server — the agent-tool door (optional ``[mcp]`` extra), via fastmcp.
 
 The fourth of elbow-helper's surfaces lets an AI agent call the pipeline as
-Model-Context-Protocol tools by mounting ``fastapi-mcp`` on a copy of
+Model-Context-Protocol tools by mounting ``fastmcp`` on a copy of
 :mod:`elbow_helper.api`'s FastAPI app: the four REST operations already
 tagged with an explicit ``operation_id`` there (``knee``/``elbow``/
 ``diagnostics``/``locator``) become the four MCP tools here, automatically,
@@ -11,7 +11,7 @@ a standalone, hand-written tool server that could drift from the REST API.
 
 MCP is served over **Streamable HTTP** (mounted at ``/mcp`` on a running
 app), not stdio: an HTTP-based MCP client pointed at the running server's
-``/mcp`` endpoint is what ``fastapi-mcp`` offers. The same four tools are
+``/mcp`` endpoint is what ``fastmcp`` offers. The same four tools are
 also just REST endpoints an agent (or a human with curl) can hit directly.
 
 Run it with::
@@ -22,7 +22,7 @@ Run it with::
 MCP endpoint: ``http://127.0.0.1:8021/mcp``. Runs on a different port from
 :mod:`elbow_helper.api`'s 8020 by default so both doors can run side by side.
 
-Consumes: ``fastapi-mcp`` (optional, pulls in ``fastapi``/``mcp``),
+Consumes: ``fastmcp`` (optional, pulls in ``fastapi``/``mcp``),
 :mod:`elbow_helper.api`.
 Produces: :data:`app` (the ASGI application), :func:`build_server`.
 
@@ -33,10 +33,12 @@ Warith Harchaoui, <warithmetics@deraison.ai>
 
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING
 
 try:
-    from fastapi_mcp import FastApiMCP
+    from fastmcp import FastMCP
+    from fastmcp.server.providers.openapi import MCPType
 except ImportError as exc:  # pragma: no cover - exercised only without the extra
     raise ImportError(
         "the MCP server needs the [mcp] extra. Run: pip install 'elbow-helper[mcp]'"
@@ -55,31 +57,28 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 _EXPOSED_OPERATIONS = ["knee", "elbow", "diagnostics", "locator"]
 
 
-def build_server(app: FastAPI) -> FastApiMCP:
-    """Mount the MCP server (knee/elbow/diagnostics/locator tools) onto ``app``.
+def build_server(app: FastAPI) -> FastMCP:
+    """Mount the MCP server (allowlisted operations) onto ``app``."""
+    allowed = set(_EXPOSED_OPERATIONS)
+    mcp = FastMCP.from_fastapi(
+        app=app,
+        name=app.title,
+        route_map_fn=lambda route, _t: (
+            MCPType.TOOL if route.operation_id in allowed else MCPType.EXCLUDE
+        ),
+    )
+    mcp_app = mcp.http_app(path="/mcp", json_response=True)
+    orig_lifespan = app.router.lifespan_context
 
-    Parameters
-    ----------
-    app : fastapi.FastAPI
-        The app to mount onto — typically a fresh
-        :func:`elbow_helper.api.create_app` instance, so this module's
-        :data:`app` stays independent of :mod:`elbow_helper.api`'s own
-        module-level one.
+    @asynccontextmanager
+    async def _combined_lifespan(target_app):
+        async with orig_lifespan(target_app):
+            async with mcp_app.lifespan(target_app):
+                yield
 
-    Returns
-    -------
-    fastapi_mcp.FastApiMCP
-        The mounted server descriptor (``.name`` defaults to ``app.title``).
-
-    Examples
-    --------
-    >>> from elbow_helper.api import create_app
-    >>> mcp = build_server(create_app())  # doctest: +SKIP
-    >>> mcp.name  # doctest: +SKIP
-    'elbow-helper'
-    """
-    mcp = FastApiMCP(app, include_operations=_EXPOSED_OPERATIONS)
-    mcp.mount_http()
+    app.router.lifespan_context = _combined_lifespan
+    for route in mcp_app.routes:
+        app.router.routes.append(route)
     return mcp
 
 

@@ -48,7 +48,7 @@ def test_every_module_with_doctests_stays_accurate() -> None:
 
         _assert_doctests_pass(api)
 
-    if importlib.util.find_spec("fastapi_mcp") is not None:
+    if importlib.util.find_spec("fastmcp") is not None:
         from elbow_helper import mcp_server
 
         _assert_doctests_pass(mcp_server)
