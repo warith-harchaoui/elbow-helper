@@ -226,8 +226,36 @@ def cli(verbose: int) -> None:
     oh.init_logging(level=level, stdout=False)
 
 
+#: Exit code of ``knee`` / ``elbow --strict`` when the detector abstains. A
+#: shell script could not tell a knee from a refusal without parsing the JSON:
+#: both exited 0. 3 stays clear of click's usage error (2) and of a failure (1).
+ABSTAIN_EXIT_CODE = 3
+
+_strict_option = click.option(
+    "--strict",
+    is_flag=True,
+    help=f"Exit {ABSTAIN_EXIT_CODE} instead of 0 when the detector abstains (the JSON is printed either way).",
+)
+
+
+def _emit_verdict(result: dict, strict: bool) -> None:
+    """Print a knee/elbow result; under ``--strict`` an abstention exits 3.
+
+    Parameters
+    ----------
+    result : dict
+        The core result, carrying ``is_clear``.
+    strict : bool
+        Whether an abstention ends the process with :data:`ABSTAIN_EXIT_CODE`.
+    """
+    _emit(result)
+    if strict and not result.get("is_clear"):
+        sys.exit(ABSTAIN_EXIT_CODE)
+
+
 @cli.command("knee", help="Locate a knee with uncertainty, or abstain.")
 @_data_options
+@_strict_option
 def knee_cmd(
     x_values,
     x_npy,
@@ -238,6 +266,7 @@ def knee_cmd(
     curve,
     direction,
     config_json,
+    strict,
 ) -> None:
     """Locate a knee with uncertainty, or abstain.
 
@@ -249,16 +278,22 @@ def knee_cmd(
         Orientation hints.
     config_json : str, optional
         ``RobustKneeConfig`` field overrides as a JSON object.
+    strict : bool
+        Exit :data:`ABSTAIN_EXIT_CODE` on an abstention.
     """
     x, y = _resolve_xy(x_values, x_npy, x_csv, y_values, y_npy, y_csv)
     overrides = json.loads(config_json) if config_json else None
-    _emit(
-        core.do_knee(x, y, curve=curve, direction=direction, config_overrides=overrides)
+    _emit_verdict(
+        core.do_knee(
+            x, y, curve=curve, direction=direction, config_overrides=overrides
+        ),
+        strict,
     )
 
 
 @cli.command("elbow", help="The convex/decreasing convenience (k-means elbow).")
 @_data_options
+@_strict_option
 def elbow_cmd(
     x_values,
     x_npy,
@@ -269,6 +304,7 @@ def elbow_cmd(
     curve,
     direction,
     config_json,
+    strict,
 ) -> None:
     """The convex/decreasing convenience (k-means elbow).
 
@@ -281,6 +317,8 @@ def elbow_cmd(
         ``robust_elbow`` always pins convex/decreasing.
     config_json : str, optional
         ``RobustKneeConfig`` field overrides as a JSON object.
+    strict : bool
+        Exit :data:`ABSTAIN_EXIT_CODE` on an abstention.
     """
     _ = curve, direction
     x, y = _resolve_xy(x_values, x_npy, x_csv, y_values, y_npy, y_csv)
@@ -289,7 +327,7 @@ def elbow_cmd(
             "elbow needs both an x and a y series (no y-only shorthand)"
         )
     overrides = json.loads(config_json) if config_json else None
-    _emit(core.do_elbow(x, y, config_overrides=overrides))
+    _emit_verdict(core.do_elbow(x, y, config_overrides=overrides), strict)
 
 
 @cli.command("diagnostics", help="Render the diagnostic SVG.")

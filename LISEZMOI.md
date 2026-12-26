@@ -348,6 +348,7 @@ pip install "elbow-helper[mcp]"          # + le serveur MCP (inclut [api])
 ```bash
 # CLI
 elbow-helper knee --y-values 0,0.17,0.34,0.51,0.67,0.84,1.01,1.01,1.02,1.02,1.02,1.02,1.02,1.03,1.03,1.03,1.03,1.03,1.04,1.04,1.04,1.04,1.04,1.05,1.05   # 25 points: min_samples is 20
+elbow-helper knee --y-values 1,2,3 --strict   # abstention : JSON affiché, code de sortie 3 (0 sans --strict)
 
 # API HTTP
 uvicorn elbow_helper.api:app --reload

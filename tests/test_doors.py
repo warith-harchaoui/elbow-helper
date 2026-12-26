@@ -541,3 +541,36 @@ def test_mcp_exposes_exactly_the_four_operations(capsys) -> None:
     assert resp.status_code == 200
     names = {t["name"] for t in resp.json()["result"]["tools"]}
     assert names == {"knee", "elbow", "diagnostics", "locator"}
+
+
+def test_strict_exits_3_on_an_abstention_and_0_on_a_knee():
+    """A shell script could not tell a knee from a refusal: both exited 0."""
+    import json
+
+    import numpy as np
+    from click.testing import CliRunner
+
+    from elbow_helper.cli import ABSTAIN_EXIT_CODE, cli
+
+    runner = CliRunner()
+    refused = runner.invoke(cli, ["knee", "--y-values", "1,2,3", "--strict"])
+    assert refused.exit_code == ABSTAIN_EXIT_CODE == 3
+    assert json.loads(refused.output)["is_clear"] is False
+    assert runner.invoke(cli, ["knee", "--y-values", "1,2,3"]).exit_code == 0
+
+    k = np.arange(1, 25)
+    inertia = np.where(k <= 6, 1000 - 150 * (k - 1), 250 - 5 * (k - 6))
+    clear = runner.invoke(
+        cli,
+        [
+            "elbow",
+            "--x-values",
+            ",".join(map(str, k)),
+            "--y-values",
+            ",".join(map(str, inertia)),
+            "--strict",
+            "--config-json",
+            '{"random_seed": 0}',
+        ],
+    )
+    assert clear.exit_code == 0, clear.output
