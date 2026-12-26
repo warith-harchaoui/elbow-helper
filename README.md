@@ -43,7 +43,15 @@ The whole package depends on `numpy`, [`os-helper`](https://github.com/warith-ha
 ## Installation
 
 ```bash
-pip install -e .            # everything: numpy + os-helper + click, diagnostics included
+pip install elbow-helper    # everything: numpy + os-helper + click, diagnostics included
+```
+
+The first call in a fresh environment takes 15 to 20 s, almost all of it importing NumPy cold; the computation itself takes under 4 s.
+
+From a clone:
+
+```bash
+pip install -e .            # the same, editable
 pip install -e ".[dev]"     # + pytest
 ```
 
@@ -74,8 +82,16 @@ else:
 For the classic k-means or scree "elbow" (convex, decreasing):
 
 ```python
-from elbow_helper import robust_elbow
-result = robust_elbow(k_values, inertia)   # curve/direction fixed to convex/decreasing
+import numpy as np
+from elbow_helper import RobustKneeConfig, robust_elbow
+
+# k-means inertia for k = 1..24: steep until k = 6, flat after (at least 20 points)
+k_values = np.arange(1, 25)
+inertia = np.where(k_values <= 6, 1000 - 150 * (k_values - 1), 250 - 5 * (k_values - 6))
+
+result = robust_elbow(k_values, inertia, config=RobustKneeConfig(random_seed=0))  # convex/decreasing
+print(result.knee_x)
+# 6.0
 ```
 
 ## Automatic shape and direction
@@ -310,9 +326,9 @@ Both math notes are English-only. The rest of this project's documents (this REA
 Beyond the Python library, `elbow-helper` exposes two more doors onto the same pipeline: a click CLI, and an HTTP API with an MCP server mounted on it. All three are thin adapters over the same shared core (`elbow_helper._core_cli`), so none of them can drift from what the library itself returns.
 
 ```bash
-pip install -e .                 # library + click CLI
-pip install -e ".[api]"          # + the FastAPI HTTP surface
-pip install -e ".[mcp]"          # + the MCP server (pulls in [api] too)
+pip install elbow-helper                 # library + click CLI
+pip install "elbow-helper[api]"          # + the FastAPI HTTP surface
+pip install "elbow-helper[mcp]"          # + the MCP server (pulls in [api] too)
 ```
 
 ```bash

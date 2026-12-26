@@ -47,7 +47,15 @@ Le paquet entier ne dépend que de `numpy`, de [`os-helper`](https://github.com/
 ## Installation
 
 ```bash
-pip install -e .            # tout : numpy + os-helper + click, diagnostics compris
+pip install elbow-helper    # tout : numpy + os-helper + click, diagnostics compris
+```
+
+Dans un environnement neuf, le premier appel prend 15 à 20 s, presque tout pour importer NumPy à froid ; le calcul lui-même dure moins de 4 s.
+
+Depuis un clone :
+
+```bash
+pip install -e .            # la même chose, modifiable
 pip install -e ".[dev]"     # + pytest
 ```
 
@@ -78,8 +86,16 @@ else:
 Pour le coude classique d'un k-means ou d'un scree plot, une courbe convexe et décroissante :
 
 ```python
-from elbow_helper import robust_elbow
-result = robust_elbow(k_values, inertia)   # curve/direction fixés à convex/decreasing
+import numpy as np
+from elbow_helper import RobustKneeConfig, robust_elbow
+
+# inertie d'un k-means pour k = 1..24 : forte pente jusqu'à k = 6, plate ensuite (20 points au moins)
+k_values = np.arange(1, 25)
+inertia = np.where(k_values <= 6, 1000 - 150 * (k_values - 1), 250 - 5 * (k_values - 6))
+
+result = robust_elbow(k_values, inertia, config=RobustKneeConfig(random_seed=0))  # convex/decreasing
+print(result.knee_x)
+# 6.0
 ```
 
 ## Forme et sens : la déduction automatique
@@ -324,9 +340,9 @@ Ces deux notes mathématiques sont uniquement en anglais. Le reste des documents
 Au-delà de la bibliothèque Python, `elbow-helper` ouvre deux autres portes sur le même pipeline : une CLI click et une API HTTP avec un serveur MCP monté dessus. Les trois restent de simples adaptateurs autour du même cœur partagé (`elbow_helper._core_cli`), donc aucune ne peut dériver de ce que renvoie la bibliothèque elle-même.
 
 ```bash
-pip install -e .                 # bibliothèque + CLI click
-pip install -e ".[api]"          # + la surface HTTP FastAPI
-pip install -e ".[mcp]"          # + le serveur MCP (inclut [api])
+pip install elbow-helper                 # bibliothèque + CLI click
+pip install "elbow-helper[api]"          # + la surface HTTP FastAPI
+pip install "elbow-helper[mcp]"          # + le serveur MCP (inclut [api])
 ```
 
 ```bash
