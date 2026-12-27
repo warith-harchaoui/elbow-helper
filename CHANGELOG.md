@@ -6,6 +6,20 @@ All notable changes to `elbow-helper` are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`elbow-helper knee --strict` and `elbow-helper elbow --strict`.** An abstention exits with code 3 (`ABSTAIN_EXIT_CODE`), the JSON printed either way. Without the flag the exit code stays 0. A shell script had to read the JSON to tell a knee from a refusal. Code 3 stays clear of click's usage error (2) and of a failure (1).
+
+### Changed
+
+- **The Windows console fix comes from os-helper.** The cp1252 fix of the previous release now calls os-helper's `console_never_refuses_a_character()` in place of a local copy of that function. os-helper 4.3.0 is the new minimum.
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
+### Fixed
+
+- **The quick start runs as written.** It starts with `pip install elbow-helper`, moving the editable installs, which assumed a clone, to "From a clone". It warns that the first call takes 15 to 20 s. The `robust_elbow` block defines its own data (k = 1..24, elbow at 6). A test runs the quick start in English and in French.
+- **`elbow-helper-mcp` without its extra prints one line.** A missing extra ended in a traceback that buried the install command. The command, `--help` included, now prints that command (`pip install 'elbow-helper[mcp]'`) on one line and exits 1. A library import of the module raises `ImportError` as before.
+
 ## [0.6.0] - 2026-12-19
 
 ### Added
