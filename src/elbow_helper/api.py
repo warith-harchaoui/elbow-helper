@@ -109,7 +109,7 @@ def create_app() -> FastAPI:
     )
 
     @app.exception_handler(ValueError)
-    async def _value_error_handler(request: Request, exc: ValueError) -> JSONResponse:
+    async def _value_error_handler(_request: Request, exc: ValueError) -> JSONResponse:
         """Map a library ``ValueError`` to HTTP 400 instead of a generic 500.
 
         ``/knee``/``/elbow``/``/diagnostics`` go through ``robust_knee``/
