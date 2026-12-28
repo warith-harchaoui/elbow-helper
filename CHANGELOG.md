@@ -6,6 +6,10 @@ All notable changes to `elbow-helper` are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **`knee`, `elbow` and `locator` print one envelope, `{"ok", "data", "error"}`.** The result moves under `data`. An abstention is an answer, so `ok` stays true and `--strict` still exits 3. A failure, such as an unreadable series, sets `ok` to false and puts the exception type and its message in `error`. Read `.data.is_clear` where a script read `.is_clear`.
+
 ### Added
 
 - **`elbow-helper knee --strict` and `elbow-helper elbow --strict`.** An abstention exits with code 3 (`ABSTAIN_EXIT_CODE`), the JSON printed either way. Without the flag the exit code stays 0. A shell script had to read the JSON to tell a knee from a refusal. Code 3 stays clear of click's usage error (2) and of a failure (1).

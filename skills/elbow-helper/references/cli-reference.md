@@ -42,11 +42,14 @@ question.
 
 ## Reading the result
 
-Every field of the result dataclass, as indented JSON, plus `is_clear`:
+One JSON envelope, `{"ok", "data", "error"}`. `data` holds every field of the
+result dataclass, plus `is_clear`. An abstention is an answer, so `ok` stays
+true. `ok` turns false only when the command failed (an unreadable series, a
+refused option), with the exception in `error`.
 
 ```json
-{"reason": "CLEAR_KNEE", "knee_x": 6.0, "ci90": [5.0, 7.0], "detection_rate": 0.98, "...": "...", "is_clear": true}
-{"reason": "NULL_NOT_REJECTED", "detail": "...", "diagnostics": {"...": "..."}, "is_clear": false}
+{"ok": true, "data": {"reason": "CLEAR_KNEE", "knee_x": 6.0, "ci90": [5.0, 7.0], "detection_rate": 0.98, "...": "...", "is_clear": true}, "error": null}
+{"ok": true, "data": {"reason": "NULL_NOT_REJECTED", "detail": "...", "diagnostics": {"...": "..."}, "is_clear": false}, "error": null}
 ```
 
 A `ClearKnee` carries `knee_x` with its 90 % bootstrap interval `ci90`; a

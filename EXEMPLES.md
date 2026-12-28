@@ -558,17 +558,23 @@ unidimensionnel) ou `--y-csv` (`CHEMIN:INDICE_DE_COLONNE`) ; les trois mêmes
 drapeaux existent du côté x. `knee` accepte un raccourci « y seul », tracé
 contre `0, 1, ..., n-1` ; `elbow` et `locator` exigent les deux séries.
 
-Le repéreur nu est le plus laconique :
+`knee`, `elbow` et `locator` écrivent une enveloppe JSON à trois clés, `ok`,
+`data` et `error`. Une abstention est une réponse, donc `ok` reste vrai et
+`data.is_clear` dit faux. Le repéreur nu est le plus laconique :
 
 ```console
 $ elbow-helper locator \
     --x-values 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 \
     --y-values 0,1,2,3,4,5,6,7,8,8.1,8.2,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9,9.1,9.2,9.3,9.4,9.5,9.6
 {
-  "knee": 8.0,
-  "all_knees": [
-    8.0
-  ]
+  "ok": true,
+  "data": {
+    "knee": 8.0,
+    "all_knees": [
+      8.0
+    ]
+  },
+  "error": null
 }
 ```
 
@@ -580,7 +586,7 @@ verdict — d'où le tuyau qui l'écarte pour garder l'essentiel lisible :
 $ elbow-helper elbow \
     --x-values 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 \
     --y-values 100,90,80,70,60,50,40,30,20,19.5,19,18.5,18,17.5,17,16.5,16,15.5,15,14.5,14,13.5,13,12.5,12 \
-  | python -c "import json,sys; d=json.load(sys.stdin); d.pop('diagnostics'); print(json.dumps(d, indent=2))"
+  | python -c "import json,sys; d=json.load(sys.stdin)['data']; d.pop('diagnostics'); print(json.dumps(d, indent=2))"
 {
   "reason": "CLEAR_KNEE",
   "knee_x": 8.0,

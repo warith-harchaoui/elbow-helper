@@ -61,6 +61,13 @@ class DoorResult:
     error_text: str = ""
 
 
+def _data(text: str) -> Any:
+    """The ``data`` of the CLI's JSON envelope (lot 7.4 of the suite)."""
+    payload = json.loads(text)
+    assert payload["ok"] is True and payload["error"] is None
+    return payload["data"]
+
+
 class ClickDoor:
     name = "click"
 
@@ -85,7 +92,7 @@ class ClickDoor:
         if config_overrides:
             argv += ["--config-json", json.dumps(config_overrides)]
         code, out = self._run(argv)
-        return DoorResult(code == 0, json.loads(out) if code == 0 else None, out)
+        return DoorResult(code == 0, _data(out) if code == 0 else None, out)
 
     def elbow(self, x, y=None, config_overrides=None) -> DoorResult:
         argv = ["elbow", "--x-values", _values_flag(x)]
@@ -94,7 +101,7 @@ class ClickDoor:
         if config_overrides:
             argv += ["--config-json", json.dumps(config_overrides)]
         code, out = self._run(argv)
-        return DoorResult(code == 0, json.loads(out) if code == 0 else None, out)
+        return DoorResult(code == 0, _data(out) if code == 0 else None, out)
 
     def diagnostics(self, x, y) -> DoorResult:
         argv = [
@@ -114,7 +121,7 @@ class ClickDoor:
         if y is not None:
             argv += ["--y-values", _values_flag(y)]
         code, out = self._run(argv)
-        return DoorResult(code == 0, json.loads(out) if code == 0 else None, out)
+        return DoorResult(code == 0, _data(out) if code == 0 else None, out)
 
 
 class ApiDoor:
@@ -368,7 +375,7 @@ def test_cli_loads_series_from_every_file_format(tmp_path, capsys) -> None:
     np.save(npy_path, y)
     code, out = door._run(["knee", "--y-npy", str(npy_path)])
     assert code == 0, out
-    assert "is_clear" in json.loads(out)
+    assert "is_clear" in _data(out)
 
     csv_header = tmp_path / "y_header.csv"
     csv_header.write_text(
@@ -376,13 +383,13 @@ def test_cli_loads_series_from_every_file_format(tmp_path, capsys) -> None:
     )
     code, out = door._run(["knee", "--y-csv", f"{csv_header}:0"])
     assert code == 0, out
-    assert "is_clear" in json.loads(out)
+    assert "is_clear" in _data(out)
 
     csv_plain = tmp_path / "y_plain.csv"
     csv_plain.write_text("\n".join(f"{v:.6g}" for v in y), encoding="utf-8")
     code, out = door._run(["knee", "--y-csv", f"{csv_plain}:0"])
     assert code == 0, out
-    assert "is_clear" in json.loads(out)
+    assert "is_clear" in _data(out)
 
 
 def test_cli_no_online_really_disables_the_online_locator(capsys) -> None:
@@ -407,7 +414,7 @@ def test_cli_no_online_really_disables_the_online_locator(capsys) -> None:
         ]
     )
     assert code == 0, out
-    assert "all_knees" in json.loads(out)
+    assert "all_knees" in _data(out)
 
 
 def test_cli_input_edge_cases_are_clear_errors(capsys) -> None:
@@ -545,7 +552,6 @@ def test_mcp_exposes_exactly_the_four_operations(capsys) -> None:
 
 def test_strict_exits_3_on_an_abstention_and_0_on_a_knee():
     """A shell script could not tell a knee from a refusal: both exited 0."""
-    import json
 
     import numpy as np
     from click.testing import CliRunner
@@ -555,7 +561,7 @@ def test_strict_exits_3_on_an_abstention_and_0_on_a_knee():
     runner = CliRunner()
     refused = runner.invoke(cli, ["knee", "--y-values", "1,2,3", "--strict"])
     assert refused.exit_code == ABSTAIN_EXIT_CODE == 3
-    assert json.loads(refused.output)["is_clear"] is False
+    assert _data(refused.output)["is_clear"] is False
     assert runner.invoke(cli, ["knee", "--y-values", "1,2,3"]).exit_code == 0
 
     k = np.arange(1, 25)

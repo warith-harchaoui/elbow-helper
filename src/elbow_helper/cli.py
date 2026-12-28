@@ -29,7 +29,7 @@ import numpy as np
 import os_helper as oh
 import os_helper as osh
 
-from . import __version__
+from . import __version__, envelope
 from . import _core_cli as core
 
 
@@ -91,7 +91,7 @@ def _load_series(
 
 
 def _emit(result: dict | str) -> None:
-    """Print a core result as raw SVG (str) or indented JSON (dict).
+    """Print a core result as raw SVG (str) or a JSON envelope (dict).
 
     Parameters
     ----------
@@ -99,7 +99,10 @@ def _emit(result: dict | str) -> None:
         A core function's result — a JSON-ready dict, or the raw SVG string
         from ``diagnostics``.
     """
-    click.echo(result if isinstance(result, str) else json.dumps(result, indent=2))
+    if isinstance(result, str):
+        click.echo(result)
+    else:
+        envelope.emit(result)
 
 
 def _resolve_xy(
@@ -199,8 +202,16 @@ def _data_options(func):
     return func
 
 
+class _Group(envelope.Group):
+    """The command group: one JSON envelope, one error line (see envelope)."""
+
+    # diagnostics prints an SVG, so it stays out.
+    json_by_default = frozenset({"knee", "elbow", "locator"})
+
+
 # ``-h`` beside ``--help``: the short form is the one people type.
 @click.group(
+    cls=_Group,
     context_settings={"help_option_names": ["-h", "--help"]},
     epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/elbow-helper",
 )

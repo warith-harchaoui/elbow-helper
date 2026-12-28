@@ -539,17 +539,23 @@ comma-separated floats), `--y-npy` (a 1-D `.npy` file) or `--y-csv`
 accepts a y-only shorthand, plotting against `0, 1, ..., n-1`; `elbow` and
 `locator` need both series.
 
-The bare locator is the terse one:
+`knee`, `elbow` and `locator` print one JSON envelope with three keys, `ok`,
+`data` and `error`. An abstention is an answer, so `ok` stays true and
+`data.is_clear` says false. The bare locator is the terse one:
 
 ```console
 $ elbow-helper locator \
     --x-values 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 \
     --y-values 0,1,2,3,4,5,6,7,8,8.1,8.2,8.3,8.4,8.5,8.6,8.7,8.8,8.9,9,9.1,9.2,9.3,9.4,9.5,9.6
 {
-  "knee": 8.0,
-  "all_knees": [
-    8.0
-  ]
+  "ok": true,
+  "data": {
+    "knee": 8.0,
+    "all_knees": [
+      8.0
+    ]
+  },
+  "error": null
 }
 ```
 
@@ -561,7 +567,7 @@ away to keep the headline readable:
 $ elbow-helper elbow \
     --x-values 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24 \
     --y-values 100,90,80,70,60,50,40,30,20,19.5,19,18.5,18,17.5,17,16.5,16,15.5,15,14.5,14,13.5,13,12.5,12 \
-  | python -c "import json,sys; d=json.load(sys.stdin); d.pop('diagnostics'); print(json.dumps(d, indent=2))"
+  | python -c "import json,sys; d=json.load(sys.stdin)['data']; d.pop('diagnostics'); print(json.dumps(d, indent=2))"
 {
   "reason": "CLEAR_KNEE",
   "knee_x": 8.0,
