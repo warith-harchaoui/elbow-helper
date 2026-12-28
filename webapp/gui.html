@@ -215,20 +215,21 @@
     </h2>
     <p class="text-sm text-neutral-500 mt-2" data-i18n="presets_label"></p>
     <div id="presets" class="flex flex-wrap gap-2 mt-2">
-      <button type="button" class="chip" data-preset="clear_knee" style="--tint:#007AFF" data-i18n="preset_clear_knee"></button>
-      <button type="button" class="chip" data-preset="kmeans_elbow" style="--tint:#28CD41" data-i18n="preset_kmeans_elbow"></button>
-      <button type="button" class="chip" data-preset="no_knee" style="--tint:#FF3B30" data-i18n="preset_no_knee"></button>
-      <button type="button" class="chip" data-preset="exponential_saturation" style="--tint:#FF9500" data-i18n="preset_exponential_saturation"></button>
-      <button type="button" class="chip" data-preset="queueing_latency" style="--tint:#AF52DE" data-i18n="preset_queueing_latency"></button>
-      <button type="button" class="chip" data-preset="cache_hit_rate" style="--tint:#5AC8FA" data-i18n="preset_cache_hit_rate"></button>
-      <button type="button" class="chip" data-preset="bug_discovery_rate" style="--tint:#FF2D55" data-i18n="preset_bug_discovery_rate"></button>
+      <button type="button" class="chip" data-preset="clear_knee" style="--tint:#007AFF" data-i18n="preset_clear_knee">A clear, saturating knee</button>
+      <button type="button" class="chip" data-preset="kmeans_elbow" style="--tint:#28CD41" data-i18n="preset_kmeans_elbow">The k-means elbow</button>
+      <button type="button" class="chip" data-preset="no_knee" style="--tint:#FF3B30" data-i18n="preset_no_knee">A straight line (abstains)</button>
+      <button type="button" class="chip" data-preset="exponential_saturation" style="--tint:#FF9500" data-i18n="preset_exponential_saturation">Exponential saturation</button>
+      <button type="button" class="chip" data-preset="queueing_latency" style="--tint:#AF52DE" data-i18n="preset_queueing_latency">Queueing latency</button>
+      <button type="button" class="chip" data-preset="cache_hit_rate" style="--tint:#5AC8FA" data-i18n="preset_cache_hit_rate">Cache sizing</button>
+      <button type="button" class="chip" data-preset="bug_discovery_rate" style="--tint:#FF2D55" data-i18n="preset_bug_discovery_rate">When to stop testing</button>
     </div>
     <div class="mt-4">
       <label for="points" class="font-medium text-sm" data-i18n="paste_label"></label>
       <textarea id="points" rows="8" class="mt-1" spellcheck="false" data-i18n-ph="paste_placeholder"></textarea>
       <div class="flex items-center gap-3 mt-2">
-        <button id="upload" type="button" class="btn-ghost" data-i18n="upload" data-i18n-aria="upload_aria"></button>
-        <input id="uploadFile" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
+        <button id="upload" type="button" class="btn-ghost" data-i18n="upload" data-i18n-aria="upload_aria">Import CSV</button>
+        <input id="uploadFile" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden"
+               tabindex="-1" aria-label="Import CSV, a file of points" data-i18n-aria="upload_aria" />
         <span id="pointsCount" class="mono text-xs text-neutral-500"></span>
       </div>
     </div>
@@ -267,7 +268,7 @@
       </div>
     </div>
     <div class="flex flex-wrap items-center gap-5 mt-5">
-      <button id="run" type="button" class="btn-primary" data-i18n="run" data-i18n-aria="run_aria"></button>
+      <button id="run" type="button" class="btn-primary" data-i18n="run" data-i18n-aria="run_aria">Analyze</button>
       <label class="flex items-center gap-2 text-sm text-neutral-700">
         <input id="logY" type="checkbox" />
         <span data-i18n="log_y"></span>
@@ -291,8 +292,8 @@
       <p id="verdictDetail" class="hidden text-neutral-500 mt-2 max-w-[46rem] text-sm"></p>
       <div id="figure" class="mt-4 rounded-xl overflow-hidden border-neutral-200" style="border-width:1px;"></div>
       <div class="flex flex-wrap items-center gap-3 mt-4">
-        <button id="dlSvg" type="button" class="btn-ghost" data-i18n="dl_svg"></button>
-        <button id="dlPng" type="button" class="btn-ghost" data-i18n="dl_png"></button>
+        <button id="dlSvg" type="button" class="btn-ghost" data-i18n="dl_svg">Download SVG</button>
+        <button id="dlPng" type="button" class="btn-ghost" data-i18n="dl_png">Download PNG</button>
       </div>
       <details id="evidence" class="mt-4">
         <summary class="text-sm text-neutral-500" data-i18n="evidence_toggle"></summary>
@@ -306,9 +307,9 @@
     <p class="mt-1">
       BSD 3-Clause License ·
       <a href="https://deraison.ai" rel="author" class="underline">Warith Harchaoui</a> ·
-      <a id="blogLink" href="https://deraison.ai/blog/elbow-helper" class="underline" data-i18n="footer_blog"></a> ·
-      <a href="https://pypi.org/project/elbow-helper/" class="underline" data-i18n="footer_pypi"></a> ·
-      <a id="landscapeLink" href="https://github.com/warith-harchaoui/elbow-helper/blob/main/LANDSCAPE.md" class="underline" data-i18n="footer_landscape"></a>
+      <a id="blogLink" href="https://deraison.ai/blog/elbow-helper" class="underline" data-i18n="footer_blog">Blog</a> ·
+      <a href="https://pypi.org/project/elbow-helper/" class="underline" data-i18n="footer_pypi">PyPI</a> ·
+      <a id="landscapeLink" href="https://github.com/warith-harchaoui/elbow-helper/blob/main/LANDSCAPE.md" class="underline" data-i18n="footer_landscape">Landscape</a>
     </p>
   </footer>
 </main>
