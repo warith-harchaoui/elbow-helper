@@ -28,8 +28,9 @@ import click
 import numpy as np
 import os_helper as oh
 import os_helper as osh
+from os_helper import envelope
 
-from . import __version__, envelope
+from . import __version__
 from . import _core_cli as core
 
 

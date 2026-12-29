@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "elbow-helper"
-version = "0.6.0"
+version = "0.7.0"
 description = "Noise-robust knee/elbow detection: a conservative wrapper around a from-scratch locator that either returns a knee with uncertainty or explicitly abstains."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,22 +19,21 @@ classifiers = [
 ]
 
 # Hard dependencies: numpy + os-helper ONLY.
-# os-helper is capped below 3 like everywhere else in the suite: a major bump
-# is allowed to move the logging / path helpers this package calls, so resolving
-# into it unseen would break elbow-helper silently rather than at install time.
+# Floors only, no upper bound (suite rule since 2026-12-29): a future major
+# installs, and the test suite says whether it still fits.
 dependencies = [
-    "click>=8.1,<9",
+    "click>=8.1",
     "numpy>=1.24",
-    "os-helper>=4.3.0,<5",
+    "os-helper>=4.4.0",
 ]
 
 [project.optional-dependencies]
 # Diagnostic plotting (elbow_helper.plotting) is hand-written SVG, stdlib +
 # numpy only — no extra to install, no matplotlib. See CHANGELOG [Unreleased].
-api = ["fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
+api = ["fastapi>=0.111", "uvicorn>=0.30"]
 # fastmcp mounts the MCP server onto a FastAPI app (see mcp_server.py), so
-# this extra needs the api extra's own deps too. `mcp<2` is pinned because
-mcp = ["fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'", "fastapi>=0.111,<1", "uvicorn>=0.30,<1"]
+# this extra needs the api extra's own deps too.
+mcp = ["fastmcp>=3.4; python_version < '3.11'", "fastmcp>=4.0; python_version >= '3.11'", "fastapi>=0.111", "uvicorn>=0.30"]
 # ruff is listed because .githooks/pre-push blocks on it: a gate whose tool is
 # not a declared dependency is a gate that passes or fails by accident of what
 # happens to be on PATH.

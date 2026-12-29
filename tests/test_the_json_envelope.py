@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, ``{ok, data, error}``.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`elbow_helper.envelope`). ``knee``, ``elbow`` and ``locator`` print JSON
+:mod:`os_helper.envelope`). ``knee``, ``elbow`` and ``locator`` print JSON
 with no option, so each prints the envelope with no option. An abstention is
 an answer, not a failure: ``ok`` stays true, ``is_clear`` is false, and
 ``--strict`` still exits 3. ``diagnostics`` prints an SVG and stays as it is.
