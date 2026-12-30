@@ -26,7 +26,6 @@ import sys
 
 import click
 import numpy as np
-import os_helper as oh
 import os_helper as osh
 from os_helper import envelope
 
@@ -235,7 +234,7 @@ def cli(verbose: int) -> None:
         ``-v`` repeat count; raises the log level (0=WARNING, 1=INFO, 2+=DEBUG).
     """
     level = {0: logging.WARNING, 1: logging.INFO}.get(verbose, logging.DEBUG)
-    oh.init_logging(level=level, stdout=False)
+    osh.init_logging(level=level, stdout=False)
 
 
 #: Exit code of ``knee`` / ``elbow --strict`` when the detector abstains. A

@@ -28,12 +28,11 @@ Run directly: ``python figures/generate_experiment_figures.py``.
 from __future__ import annotations
 
 import math
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
+import os_helper as osh
 
 HERE = Path(__file__).resolve().parent
 _SKILL_CANDIDATES = [
@@ -174,8 +173,8 @@ def _write_and_rasterize(svg: str, name: str, out_width_px: int) -> None:
     svg_path = HERE / f"{name}.svg"
     png_path = HERE / f"{name}.png"
     svg_path.write_text(svg, encoding="utf-8")
-    if shutil.which("rsvg-convert"):
-        subprocess.run(
+    if osh.which("rsvg-convert"):
+        osh.system(
             [
                 "rsvg-convert",
                 "-w",
@@ -185,7 +184,7 @@ def _write_and_rasterize(svg: str, name: str, out_width_px: int) -> None:
                 str(png_path),
                 str(svg_path),
             ],
-            check=True,
+            expected_output=str(png_path),
         )
     else:
         print(

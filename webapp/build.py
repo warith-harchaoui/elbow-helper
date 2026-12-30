@@ -55,10 +55,10 @@ import json
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
 import click
+import os_helper as osh
 
 # Repo layout anchors: this file lives in <repo>/webapp/.
 WEBAPP = Path(__file__).resolve().parent
@@ -98,8 +98,7 @@ def build_wheel() -> list[str]:
     wheels_dir = DIST / "wheels"
     # Start clean: a version bump would otherwise leave the previous wheel
     # behind and break the exactly-one pick below.
-    if wheels_dir.exists():
-        shutil.rmtree(wheels_dir)
+    osh.remove_directory(str(wheels_dir))
     wheels_dir.mkdir(parents=True)
     _run(
         [
@@ -211,16 +210,12 @@ def copy_assets(wheel_names: list[str]) -> None:
         json.dumps({"wheels": wheel_names}, indent=1)
     )
 
-    i18n_dst = DIST / "i18n"
-    if i18n_dst.exists():
-        shutil.rmtree(i18n_dst)
-    shutil.copytree(WEBAPP / "i18n", i18n_dst)
+    osh.copy_directory(str(WEBAPP / "i18n"), str(DIST / "i18n"), overwrite=True)
 
     # Icons: the sprezzature favicon/PWA set generated from assets/logo.png
     # (webapp/seo/icons), the header logo and the Open Graph card.
     static_dst = DIST / "static"
-    if static_dst.exists():
-        shutil.rmtree(static_dst)
+    osh.remove_directory(str(static_dst))
     static_dst.mkdir(parents=True)
     for icon_file in (WEBAPP / "seo" / "icons").iterdir():
         if icon_file.suffix in {".png", ".ico"}:
@@ -326,7 +321,7 @@ def site_indexes(base_url: str) -> None:
     # actually resolves — and generative engines get raw Markdown to read.
     for name in corpus:
         shutil.copy2(REPO / name, DIST / name)
-    with tempfile.TemporaryDirectory() as tmp:
+    with osh.temporary_folder(prefix="elbow-webapp") as tmp:
         stage = Path(tmp)
         shutil.copy2(DIST / "index.html", stage / "index.html")
         for name in corpus:
@@ -412,8 +407,8 @@ def main(clean: bool, base_url: str, gate: bool, out: str) -> None:
     global DIST
     DIST = Path(out).resolve()
 
-    if clean and DIST.exists():
-        shutil.rmtree(DIST)
+    if clean:
+        osh.remove_directory(str(DIST))
     DIST.mkdir(parents=True, exist_ok=True)
 
     wheels = build_wheel()

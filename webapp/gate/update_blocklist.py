@@ -24,8 +24,9 @@ with ``file()`` and answers membership in O(1) via a hash set.
 from __future__ import annotations
 
 import json
-import urllib.request
 from pathlib import Path
+
+import os_helper as osh
 
 OUT = Path(__file__).resolve().parent / "free_domains.txt"
 
@@ -47,8 +48,7 @@ MUST_CONTAIN = ("gmail.com", "yahoo.fr", "orange.fr", "laposte.net", "mailinator
 
 def fetch(url: str) -> str:
     """Download one upstream list as text (10 s cap; raises on HTTP errors)."""
-    with urllib.request.urlopen(url, timeout=10) as response:
-        return response.read().decode("utf-8")
+    return osh.http_request(url, timeout=10).raise_for_status().text
 
 
 def main() -> None:

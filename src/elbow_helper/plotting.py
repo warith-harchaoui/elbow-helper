@@ -34,7 +34,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 import numpy as np
-import os_helper as oh
+import os_helper as osh
 
 from .config import RobustKneeConfig, RobustKneesConfig
 from .multi_pipeline import robust_knees
@@ -732,7 +732,7 @@ def plot_diagnostics(
         y_label=y_label,
     )
     if out:
-        oh.make_directory(oh.folder_name_ext(out)[0])
+        osh.make_directory(osh.folder_name_ext(out)[0])
         Path(out).write_text(svg, encoding="utf-8")
         logger.info(f"[elbow-helper] saved diagnostics to {out}")
     return svg
@@ -955,7 +955,7 @@ def plot_multi_diagnostics(
         x, y, config=config, language=language, x_label=x_label, y_label=y_label
     )
     if out:
-        oh.make_directory(oh.folder_name_ext(out)[0])
+        osh.make_directory(osh.folder_name_ext(out)[0])
         Path(out).write_text(svg, encoding="utf-8")
         logger.info(f"[elbow-helper] saved diagnostics to {out}")
     return svg
@@ -1039,7 +1039,7 @@ def plot_diagnostics_panels(
     """
     svg = render_svg_panels(svgs, gap=gap)
     if out:
-        oh.make_directory(oh.folder_name_ext(out)[0])
+        osh.make_directory(osh.folder_name_ext(out)[0])
         Path(out).write_text(svg, encoding="utf-8")
         logger.info(f"[elbow-helper] saved diagnostics to {out}")
     return svg
