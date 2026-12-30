@@ -32,3 +32,6 @@ diagnostics.svg
 *.out
 *.toc
 *.synctex.gz
+
+# unllm review sessions (local working state)
+.unllm/
