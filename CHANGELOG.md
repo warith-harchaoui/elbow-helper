@@ -6,6 +6,8 @@ All notable changes to `elbow-helper` are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
 ### Changed
 
 - **os-helper 5.0.0 is the new minimum.** The web app build copies and removes its folders with os-helper (`copy_directory`, `remove_directory`, `temporary_folder`); the blocklist refresh downloads through `osh.http_request`, the figure script runs `rsvg-convert` under `osh.system`. The library itself still calls only functions the browser stub provides.
